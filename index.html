@@ -2506,5 +2506,74 @@
 </script>
 <!-- ═════════ /유튜브 모달 ═════════ -->
 
+<!-- ═════════ 프로모션 종료 모달 (되돌리려면 이 블록만 삭제) ═════════ -->
+<style>
+  #promo-ended{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(20,16,45,.55)}
+  #promo-ended.is-open{display:flex}
+  #promo-ended .pe-box{position:relative;box-sizing:border-box;width:100%;max-width:400px;padding:64px 28px 56px;border-radius:20px;background:#fff;box-shadow:0 20px 60px rgba(20,16,45,.3);text-align:center;font-family:"Pretendard","Noto Sans KR",sans-serif}
+  #promo-ended .pe-msg{margin:0;color:#222;font-size:18px;font-weight:700;line-height:1.5;word-break:keep-all}
+  #promo-ended .pe-close{position:absolute;top:12px;right:12px;display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:#555;cursor:pointer}
+  #promo-ended .pe-close:hover{background:#f1eefc}
+  #promo-ended .pe-close:focus-visible{outline:2px solid #776eff}
+</style>
+<div id="promo-ended" role="dialog" aria-modal="true" aria-labelledby="promo-ended-msg">
+  <div class="pe-box">
+    <button type="button" class="pe-close" aria-label="닫기">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg>
+    </button>
+    <p class="pe-msg" id="promo-ended-msg">본 프로모션은 종료되었습니다.</p>
+  </div>
+</div>
+<script>
+(function () {
+  var modal = document.getElementById('promo-ended');
+  var closeBtn = modal.querySelector('.pe-close');
+  var lastFocus = null;
+
+  function open() {
+    lastFocus = document.activeElement;
+    modal.classList.add('is-open');
+    closeBtn.focus();
+  }
+  function close() {
+    modal.classList.remove('is-open');
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+  function isQuoteButton(el) {
+    return el.id === 'hero-cta' || el.id === 'btn-quote-submit' ||
+      el.textContent.replace(/\s/g, '') === '견적신청하기';
+  }
+
+  // 기존 스크롤/제출 동작보다 먼저 가로채서 모달만 띄움
+  window.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('a,button');
+    if (!el || !isQuoteButton(el)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    open();
+  }, true);
+
+  // 비활성(disabled) 버튼은 클릭이 안 되므로 항상 활성 상태로 유지
+  document.querySelectorAll('button').forEach(function (btn) {
+    if (!isQuoteButton(btn)) return;
+    function enable() {
+      if (btn.disabled) btn.disabled = false;
+      if (btn.hasAttribute('aria-disabled')) btn.removeAttribute('aria-disabled');
+    }
+    enable();
+    new MutationObserver(enable).observe(btn, { attributes: true, attributeFilter: ['disabled', 'aria-disabled'] });
+  });
+
+  closeBtn.addEventListener('click', close);
+  modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (!modal.classList.contains('is-open')) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+  });
+})();
+</script>
+<!-- ═════════ /프로모션 종료 모달 ═════════ -->
+
 </body>
 </html>
